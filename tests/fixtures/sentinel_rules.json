@@ -1,0 +1,26 @@
+{
+  "rules": [
+    {
+      "id": "s-1",
+      "displayName": "Suspicious Sign-In",
+      "tactics": ["initial-access"],
+      "techniques": ["T1078"],
+      "severity": "High",
+      "enabled": true,
+      "description": "Detects suspicious sign-ins",
+      "query": "SigninLogs | where ...",
+      "tags": {"source": "export"}
+    },
+    {
+      "id": "s-2",
+      "displayName": "Multi-Tactic Rule",
+      "tactics": ["initial-access", "defense-evasion"],
+      "techniques": ["T1078", "T1059"],
+      "severity": "Medium",
+      "enabled": false,
+      "description": "Rule with multiple tactics and techniques",
+      "query": "SecurityEvent | where ...",
+      "tags": {}
+    }
+  ]
+}

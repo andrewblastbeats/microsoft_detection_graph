@@ -1,0 +1,11 @@
+__pycache__/
+.pytest_cache/
+.venv/
+venv/
+build/
+dist/
+*.pyc
+*.pyo
+*.pyd
+.mypy_cache/
+tests/fixtures/

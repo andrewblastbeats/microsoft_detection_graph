@@ -1,0 +1,229 @@
+{
+  "directed": true,
+  "multigraph": false,
+  "graph": {},
+  "nodes": [
+    {
+      "node_type": "rule",
+      "name": "Suspicious Sign-In",
+      "severity": "High",
+      "source_product": "Microsoft Sentinel",
+      "data": {
+        "x": -0.20966453181763656,
+        "y": 0.4212663911974079
+      },
+      "id": "rule:rule:sentinel:s-1",
+      "color": "#95a5a6",
+      "label": "rule:rule:sentinel:s-1"
+    },
+    {
+      "node_type": "product",
+      "name": "Microsoft Sentinel",
+      "data": {
+        "x": 0.7877408308551114,
+        "y": 0.3723772738324441
+      },
+      "id": "product:microsoft-sentinel",
+      "color": "#95a5a6",
+      "label": "product:microsoft-sentinel"
+    },
+    {
+      "node_type": "tactic",
+      "name": "initial-access",
+      "data": {
+        "x": -0.8380999729709209,
+        "y": 0.3550126427803967
+      },
+      "id": "tactic:initial-access",
+      "color": "#95a5a6",
+      "label": "tactic:initial-access"
+    },
+    {
+      "node_type": "technique",
+      "name": "T1078",
+      "data": {
+        "x": -0.981009652019889,
+        "y": 0.5361087021438066
+      },
+      "id": "technique:T1078",
+      "color": "#95a5a6",
+      "label": "technique:T1078"
+    },
+    {
+      "node_type": "rule",
+      "name": "Multi-Tactic Rule",
+      "severity": "Medium",
+      "source_product": "Microsoft Sentinel",
+      "data": {
+        "x": 0.023135573159864933,
+        "y": 0.10450900544224705
+      },
+      "id": "rule:rule:sentinel:s-2",
+      "color": "#95a5a6",
+      "label": "rule:rule:sentinel:s-2"
+    },
+    {
+      "node_type": "tactic",
+      "name": "defense-evasion",
+      "data": {
+        "x": 0.50919374421557,
+        "y": -0.3200461039160824
+      },
+      "id": "tactic:defense-evasion",
+      "color": "#95a5a6",
+      "label": "tactic:defense-evasion"
+    },
+    {
+      "node_type": "technique",
+      "name": "T1059",
+      "data": {
+        "x": 0.9008996670236504,
+        "y": -0.4974771264621341
+      },
+      "id": "technique:T1059",
+      "color": "#95a5a6",
+      "label": "technique:T1059"
+    },
+    {
+      "node_type": "rule",
+      "name": "LSASS Memory Read Detection",
+      "severity": "High",
+      "source_product": "Defender",
+      "data": {
+        "x": 0.06896233278160309,
+        "y": -0.2808081599221669
+      },
+      "id": "rule:rule:defender:d-1",
+      "color": "#95a5a6",
+      "label": "rule:rule:defender:d-1"
+    },
+    {
+      "node_type": "product",
+      "name": "Defender",
+      "data": {
+        "x": -0.3428255362122383,
+        "y": 0.7143232004861756
+      },
+      "id": "product:defender",
+      "color": "#95a5a6",
+      "label": "product:defender"
+    },
+    {
+      "node_type": "tactic",
+      "name": "credential-access",
+      "data": {
+        "x": 0.28422648365354447,
+        "y": -0.9610582439956521
+      },
+      "id": "tactic:credential-access",
+      "color": "#95a5a6",
+      "label": "tactic:credential-access"
+    },
+    {
+      "node_type": "technique",
+      "name": "T1003",
+      "data": {
+        "x": 0.432998367439817,
+        "y": -1.0
+      },
+      "id": "technique:T1003",
+      "color": "#95a5a6",
+      "label": "technique:T1003"
+    },
+    {
+      "node_type": "rule",
+      "name": "Suspicious Sign-In",
+      "severity": "Low",
+      "source_product": "Defender",
+      "data": {
+        "x": -0.6355573061084758,
+        "y": 0.5557924184135581
+      },
+      "id": "rule:rule:defender:d-2",
+      "color": "#95a5a6",
+      "label": "rule:rule:defender:d-2"
+    }
+  ],
+  "links": [
+    {
+      "relation": "provided_by",
+      "source": "rule:rule:sentinel:s-1",
+      "target": "product:microsoft-sentinel"
+    },
+    {
+      "relation": "mapped_to_tactic",
+      "source": "rule:rule:sentinel:s-1",
+      "target": "tactic:initial-access"
+    },
+    {
+      "relation": "mapped_to_technique",
+      "source": "rule:rule:sentinel:s-1",
+      "target": "technique:T1078"
+    },
+    {
+      "relation": "contains_technique",
+      "source": "tactic:initial-access",
+      "target": "technique:T1078"
+    },
+    {
+      "relation": "provided_by",
+      "source": "rule:rule:sentinel:s-2",
+      "target": "product:microsoft-sentinel"
+    },
+    {
+      "relation": "mapped_to_tactic",
+      "source": "rule:rule:sentinel:s-2",
+      "target": "tactic:initial-access"
+    },
+    {
+      "relation": "mapped_to_tactic",
+      "source": "rule:rule:sentinel:s-2",
+      "target": "tactic:defense-evasion"
+    },
+    {
+      "relation": "mapped_to_technique",
+      "source": "rule:rule:sentinel:s-2",
+      "target": "technique:T1078"
+    },
+    {
+      "relation": "mapped_to_technique",
+      "source": "rule:rule:sentinel:s-2",
+      "target": "technique:T1059"
+    },
+    {
+      "relation": "contains_technique",
+      "source": "tactic:defense-evasion",
+      "target": "technique:T1059"
+    },
+    {
+      "relation": "provided_by",
+      "source": "rule:rule:defender:d-1",
+      "target": "product:defender"
+    },
+    {
+      "relation": "mapped_to_tactic",
+      "source": "rule:rule:defender:d-1",
+      "target": "tactic:credential-access"
+    },
+    {
+      "relation": "mapped_to_technique",
+      "source": "rule:rule:defender:d-1",
+      "target": "technique:T1003"
+    },
+    {
+      "relation": "contains_technique",
+      "source": "tactic:credential-access",
+      "target": "technique:T1003"
+    },
+    {
+      "relation": "provided_by",
+      "source": "rule:rule:defender:d-2",
+      "target": "product:defender"
+    },
+    {
+      "relation": "mapped_to_technique",
+      "source": "rule:rule:defender:d-2",
+      "target": "technique:T1078"
+    }
+  ]
+}
