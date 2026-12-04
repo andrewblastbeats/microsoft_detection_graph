@@ -26,74 +26,41 @@ class SigmaRenderer:
         self.width = width
 
     def render(self, graph: nx.DiGraph, output_path: str, hierarchical: bool = False, seed: int = 42, bundle: str = "cdn") -> None:
-      # Compute deterministic positions using NetworkX's spring layout
-      try:
-        pos = nx.spring_layout(graph, seed=seed)
-        for n, (x, y) in pos.items():
-          # ensure position metadata is present in node data
-          if "data" not in graph.nodes[n]:
-            graph.nodes[n]["data"] = {}
-          graph.nodes[n]["data"]["x"] = float(x)
-          graph.nodes[n]["data"]["y"] = float(y)
-      except Exception:
-        # fallback: let the client assign positions
-        pass
+        if bundle not in {"cdn", "local", "embed"}:
+            raise ValueError(f"Unsupported bundle mode: {bundle}")
 
-      data = json_graph.node_link_data(graph)
+        positions = nx.spring_layout(graph, seed=seed)
+        for node, (x, y) in positions.items():
+            graph.nodes[node].setdefault("data", {})
+            graph.nodes[node]["data"]["x"] = float(x)
+            graph.nodes[node]["data"]["y"] = float(y)
 
-      # enrich nodes with color and label
-      for n in data.get("nodes", []):
-        nmeta = n.get("data", {}) or {}
-        ntype = nmeta.get("node_type")
-        n["color"] = DEFAULT_COLORS.get(ntype, "#95a5a6")
-        # label fallback
-        n["label"] = nmeta.get("name") or n.get("id")
+        data = json_graph.node_link_data(graph)
+        for node in data.get("nodes", []):
+            metadata = node.get("data", {}) or {}
+            node["color"] = DEFAULT_COLORS.get(metadata.get("node_type"), "#95a5a6")
+            node["label"] = metadata.get("name") or node.get("id")
 
-      # choose script tags based on bundle option
-      if bundle == "cdn":
-        scripts = (_CDN_GRAPHOLGY_SCRIPT, _CDN_SIGMA_SCRIPT)
-      elif bundle == "local":
-        # reference local package static assets relative to the HTML file
-        # note: filenames match vendored assets in `src/detection_graph/static/`
-        scripts = ("graphology.umd.min.js", "sigma.min.js")
-      else:
-        # embed mode: attempt to read bundled files from package resources or
-        # fall back to reading from the filesystem (useful during development).
-        try:
-          import pkgutil
-          import pathlib
-          pkg_name = __package__
-          gbytes = pkgutil.get_data(pkg_name, "../static/graphology.umd.min.js")
-          sbytes = pkgutil.get_data(pkg_name, "../static/sigma.min.js")
-          # fallback to disk relative to this file when pkgutil didn't find data
-          if not gbytes:
-            p = pathlib.Path(__file__).resolve().parent.parent / "static" / "graphology.umd.min.js"
-            gbytes = p.read_bytes() if p.exists() else b""
-          if not sbytes:
-            p2 = pathlib.Path(__file__).resolve().parent.parent / "static" / "sigma.min.js"
-            sbytes = p2.read_bytes() if p2.exists() else b""
-          # When embedding, wrap raw JS into <script> tags so the template
-          # receives valid script tags. Fall back to CDN tags if files missing.
-          gs = ("<script>" + gbytes.decode("utf-8") + "</script>") if gbytes else _CDN_GRAPHOLGY_SCRIPT
-          ss = ("<script>" + sbytes.decode("utf-8") + "</script>") if sbytes else _CDN_SIGMA_SCRIPT
-          scripts = (gs, ss)
-        except Exception:
-          scripts = (_CDN_GRAPHOLGY_SCRIPT, _CDN_SIGMA_SCRIPT)
+        if bundle == "cdn":
+            scripts = (_CDN_GRAPHOLGY_SCRIPT, _CDN_SIGMA_SCRIPT)
+        elif bundle == "local":
+            scripts = ("graphology.umd.min.js", "sigma.min.js")
+        else:
+            from importlib.resources import files
 
-        # Use simple replacement to avoid Python format conflicts with JS template
+            static_dir = files("detection_graph").joinpath("static")
+            graphology = static_dir.joinpath("graphology.umd.min.js").read_text(encoding="utf-8")
+            sigma = static_dir.joinpath("sigma.min.js").read_text(encoding="utf-8")
+            scripts = (f"<script>{graphology}</script>", f"<script>{sigma}</script>")
+
+        serialized_data = json.dumps(data).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
         html = (
-          _SIGMA_TEMPLATE.replace("__DATA__", json.dumps(data))
-          .replace("__GRAPH_SCRIPT_TAG__", scripts[0])
-          .replace("__SIGMA_SCRIPT_TAG__", scripts[1])
+            _SIGMA_TEMPLATE.replace("__DATA__", serialized_data)
+            .replace("__GRAPH_SCRIPT_TAG__", scripts[0])
+            .replace("__SIGMA_SCRIPT_TAG__", scripts[1])
         )
-
-      try:
-        with open(output_path, "w", encoding="utf-8") as fh:
-          fh.write(html)
-      except Exception:
-        # fallback to writing raw JSON if file write fails
-        with open(output_path, "w", encoding="utf-8") as fh:
-          fh.write(json.dumps(data, indent=2))
+        with open(output_path, "w", encoding="utf-8") as output_file:
+            output_file.write(html)
 
 
 _SIGMA_TEMPLATE = """
@@ -180,6 +147,7 @@ _SIGMA_TEMPLATE = """
       tooltip.style.borderRadius = '4px';
       tooltip.style.fontFamily = 'sans-serif';
       tooltip.style.fontSize = '12px';
+      tooltip.style.whiteSpace = 'pre-line';
       tooltip.style.display = 'none';
       document.body.appendChild(tooltip);
 
@@ -187,12 +155,10 @@ _SIGMA_TEMPLATE = """
       try {{
         renderer.on('enterNode', ({node}) => {{
           const attrs = g.getNodeAttributes(node) || {{}};
-          const lines = [];
-          for (const k in attrs) {{
-            if (k === 'x' || k === 'y') continue;
-            lines.push(`<strong>${{k}}</strong>: ${{String(attrs[k])}}`);
-          }}
-          tooltip.innerHTML = lines.join('<br>');
+          tooltip.textContent = Object.entries(attrs)
+            .filter(([key]) => key !== 'x' && key !== 'y')
+            .map(([key, value]) => `${{key}}: ${{String(value)}}`)
+            .join('\\n');
           tooltip.style.display = 'block';
         }});
         renderer.on('leaveNode', () => {{ tooltip.style.display = 'none'; }});

@@ -8,4 +8,3 @@ dist/
 *.pyo
 *.pyd
 .mypy_cache/
-tests/fixtures/

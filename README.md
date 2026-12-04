@@ -1,97 +1,114 @@
-# detection-graph
+# Microsoft Detection Graph
 
-Quickstart — run locally (venv) or with Docker.
+Microsoft Detection Graph builds an interactive MITRE ATT&CK coverage graph
+from local Microsoft Sentinel or Microsoft Defender detection exports.
 
-Requirements
-- Python 3.12+
-- git, docker (optional)
+## Quickstart
 
-Clone
+Requires Python 3.12 or newer.
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/andrewblastbeats/microsoft_detection_graph.git
 cd microsoft_detection_graph
-```
-
-Venv (recommended for contributors)
-
-```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install --upgrade pip
 pip install -e .
-# Generate embedded offline HTML
-python examples/generate_offline.py
-# Serve examples and open browser
-python -m http.server 8000 --directory examples
 ```
 
-Docker (recommended for reproducible demos)
+Build a graph from JSON exports that match the documented input shape below:
 
-Build and run (serves `examples/` on port 8000):
+```bash
+detection-graph build \
+  --provider sentinel \
+  --input sentinel-rules.json \
+  --attack-data attack-reference.json \
+  --output output/coverage.html \
+  --bundle embed
+```
+
+Analyze coverage without producing HTML:
+
+```bash
+detection-graph analyze \
+  --provider sentinel \
+  --input sentinel-rules.json \
+  --attack-data attack-reference.json
+```
+
+`--input-path` and `--attack-path` remain supported as explicit aliases.
+Use `detection-graph --version` to report the installed version.
+
+### Input JSON
+
+Provider exports must contain a `rules` array. Rule fields include `id`
+(Sentinel also accepts `ruleId` or `name`), `name` or `displayName`,
+`tactics`, `techniques`, and optional metadata such as `severity`,
+`description`, `query`, `enabled`, and `tags`.
+
+The ATT&CK reference file must contain `tactics` and `techniques` arrays.
+Each technique has an `id`, `name`, and a `tactics` array listing its tactic
+IDs. For example:
+
+```json
+{
+  "tactics": [{"id": "initial-access", "name": "Initial Access"}],
+  "techniques": [{
+    "id": "T1078",
+    "name": "Valid Accounts",
+    "tactics": ["initial-access"]
+  }]
+}
+```
+
+The tool expects normalized JSON exports; it does not download current
+ATT&CK data or convert arbitrary vendor export formats automatically.
+
+## Docker demo
+
+The image generates a deterministic, offline example during the build and
+serves it as an unprivileged user:
 
 ```bash
 docker build -t detection-graph .
-docker run --rm -p 8000:8000 detection-graph
-# then open http://localhost:8000/coverage_offline.html
+docker run --rm --publish 8000:8000 detection-graph
 ```
 
-Files of interest
-- `examples/coverage_offline.html` — generated embedded HTML containing vendored JS
-- `examples/generate_offline.py` — helper script to build the example
-- `Dockerfile` — builds image and generates the offline example during build
-- `Makefile` — common targets for venv, tests, build and docker
+Open <http://localhost:8000/coverage_offline.html>.
 
-If you want I can also create a GitHub Actions CI workflow for building/tests and publishing to TestPyPI.
-# detection-graph
+## Supported scope
 
-Small prototype of a detection coverage graph for Microsoft security detections.
+The beta CLI reads local JSON exports for Sentinel and Defender. Direct Azure
+cloud ingestion is not part of this release; the Azure provider modules are
+experimental and have not been validated against a live tenant. This keeps
+the initial release reproducible and avoids presenting Defender alerts as
+authoritative detection-rule coverage.
 
-Quickstart (developer):
-
-1. Create a virtualenv and install in editable mode:
+## Development
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -e .
+make install
+make lint
+make test
+make build
 ```
 
-2. Generate an example HTML using fixtures:
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for pull request guidance.
 
-```bash
-python - <<'PY'
-from detection_graph.providers.sentinel import SentinelProvider
-from detection_graph.providers.defender import DefenderProvider
-from detection_graph.graph import DetectionGraph
+The CI workflow tests Python 3.12 and 3.13, lints the source, builds the
+package, and smoke-tests the container. Vendored browser assets are kept in
+`src/detection_graph/static/`; regenerate them with
+`python dev_scripts/vendor_sigma.py` when upgrading the visualizer.
 
-sentinel = SentinelProvider.from_json('tests/fixtures/sentinel_rules.json').get_rules()
-defender = DefenderProvider.from_json('tests/fixtures/defender_rules.json').get_rules()
+## Project status
 
-DG = DetectionGraph.from_attack_json('tests/fixtures/attack.json')
-DG.add_rules(sentinel)
-DG.add_rules(defender)
-DG.export_html('examples/coverage.html', renderer='sigma', bundle='cdn')
-print('Wrote examples/coverage.html')
-PY
-```
+This is a beta release. Before publishing:
 
-3. Open `examples/coverage.html` in your browser.
+1. Enable private vulnerability reporting under **Settings → Security →
+   Code security and analysis**.
+2. Register a PyPI trusted publisher for owner `andrewblastbeats`, repository
+   `microsoft_detection_graph`, workflow `release.yml`, environment `pypi`.
+   Create the PyPI project/publisher registration first if the project does
+   not yet exist.
+3. Ensure GitHub Actions has permission to use the `pypi` environment.
 
-Use the CLI directly (module) as an alternative:
-
-```bash
-python -m detection_graph.cli build --provider sentinel --input tests/fixtures/sentinel_rules.json --attack-data tests/fixtures/attack.json --output output/coverage.html
-```
-
-Use `analyze` to print coverage by technique:
-
-```bash
-python -m detection_graph.cli analyze --provider sentinel --input tests/fixtures/sentinel_rules.json --attack-data tests/fixtures/attack.json
-```
-
-Notes:
-- The default HTML renderer uses Sigma.js via CDN. Use `bundle='embed'` after vendoring static JS for offline use.
-- To vendor Graphology/Sigma, run `python dev_scripts/vendor_sigma.py` and commit the files in `src/detection_graph/static/`.
-
-# microsoft_detection_graph
+The project is released under the MIT License.

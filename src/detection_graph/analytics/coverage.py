@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Dict, Set
+from typing import Set
 import pandas as pd
 import networkx as nx
 

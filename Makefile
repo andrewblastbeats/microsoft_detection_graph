@@ -1,14 +1,17 @@
-.PHONY: venv install test build generate-offline docker-build docker-run clean
+.PHONY: venv install test lint build generate-offline docker-build docker-run clean
 
 venv:
 	python3 -m venv .venv
 	@echo "created .venv"
 
 install: venv
-	. .venv/bin/activate && pip install --upgrade pip && pip install -e .
+	. .venv/bin/activate && pip install --upgrade pip && pip install -e . && pip install pytest ruff build
 
 test:
-	PYTHONPATH=src python -m pytest -q
+	python -m pytest -q
+
+lint:
+	python -m ruff check .
 
 build:
 	python -m build

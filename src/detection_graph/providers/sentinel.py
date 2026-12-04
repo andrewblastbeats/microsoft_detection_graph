@@ -5,7 +5,6 @@ from pathlib import Path
 from typing import List
 
 from detection_graph.models.detection import DetectionRule
-from detection_graph.providers.base import DetectionProvider
 
 
 class SentinelProvider:

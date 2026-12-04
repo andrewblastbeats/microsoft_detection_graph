@@ -9,22 +9,13 @@ def export_html(graph: nx.DiGraph, path: str, hierarchical: bool = False, render
 
     renderer: optional selector: 'sigma' (default) or 'pyvis'.
     """
-    if renderer is None or renderer == "sigma":
-        try:
-            sr = SigmaRenderer()
-            sr.render(graph, path, hierarchical=hierarchical, seed=seed, bundle=bundle)
-            return
-        except Exception:
-            # fall through to pyvis fallback
-            pass
+    selected_renderer = renderer or "sigma"
+    if selected_renderer == "sigma":
+        SigmaRenderer().render(graph, path, hierarchical=hierarchical, seed=seed, bundle=bundle)
+        return
+    if selected_renderer != "pyvis":
+        raise ValueError(f"Unsupported renderer: {selected_renderer}")
 
-    # fallback to PyVis renderer for environments where Sigma/Graphology
-    # is not desired or testing requires the older renderer. Import lazily
-    # so pyvis is not required when using the Sigma renderer.
-    try:
-        from detection_graph.visualizers.pyvis_renderer import PyVisRenderer
-    except Exception as e:
-        raise RuntimeError("PyVis fallback requested but pyvis is not installed") from e
-
+    from detection_graph.visualizers.pyvis_renderer import PyVisRenderer
     pr = PyVisRenderer()
     pr.render(graph, path, hierarchical=hierarchical)
