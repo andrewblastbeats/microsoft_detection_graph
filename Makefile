@@ -5,7 +5,7 @@ venv:
 	@echo "created .venv"
 
 install: venv
-	. .venv/bin/activate && pip install --upgrade pip && pip install -e . && pip install pytest ruff build
+	. .venv/bin/activate && pip install --upgrade pip && pip install -e . && pip install pytest 'ruff>=0.15,<0.16' build
 
 test:
 	python -m pytest -q

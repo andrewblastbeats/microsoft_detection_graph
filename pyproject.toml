@@ -24,7 +24,7 @@ pyvis = "^0.3"
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^7.0"
-ruff = "^0.15"
+ruff = ">=0.15,<0.16"
 build = "^1.2"
 
 [build-system]
