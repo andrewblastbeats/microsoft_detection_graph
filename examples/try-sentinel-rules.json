@@ -1,0 +1,15 @@
+{
+  "rules": [
+    {
+      "id": "sample-sign-in",
+      "displayName": "Suspicious Sign-In",
+      "tactics": ["initial-access"],
+      "techniques": ["T1078"],
+      "severity": "High",
+      "enabled": true,
+      "description": "Sample rule for trying Microsoft Detection Graph.",
+      "query": "SigninLogs | where ResultType != 0",
+      "tags": {"source": "sample"}
+    }
+  ]
+}

@@ -23,15 +23,19 @@ STATIC_DIR.mkdir(parents=True, exist_ok=True)
 ARTIFACTS = [
     {
         "name": "graphology",
-        "version": "0.21.1",
-        "url": "https://unpkg.com/graphology@0.21.1/dist/graphology.umd.min.js",
+        "version": "0.25.4",
+        "url": "https://cdnjs.cloudflare.com/ajax/libs/graphology/0.25.4/graphology.umd.min.js",
         "filename": "graphology.umd.min.js",
+        "license_url": "https://unpkg.com/graphology@0.25.4/LICENSE.txt",
+        "license_filename": "graphology.LICENSE",
     },
     {
         "name": "sigma",
-        "version": "2.3.0",
-        "url": "https://unpkg.com/sigma@2.3.0/build/sigma.umd.min.js",
-        "filename": "sigma.umd.min.js",
+        "version": "2.4.0",
+        "url": "https://cdnjs.cloudflare.com/ajax/libs/sigma.js/2.4.0/sigma.min.js",
+        "filename": "sigma.min.js",
+        "license_url": "https://unpkg.com/sigma@2.4.0/LICENSE.txt",
+        "license_filename": "sigma.LICENSE",
     },
 ]
 
@@ -52,35 +56,17 @@ def main() -> int:
     manifest = {"artifacts": []}
 
     for a in ARTIFACTS:
-        # Some packages expose different paths on CDNs; try common candidates
-        candidates = [a["url"]]
-        if a["name"] == "sigma":
-            candidates.extend([
-                f"https://unpkg.com/sigma@{a['version']}/build/sigma.umd.min.js",
-                f"https://unpkg.com/sigma@{a['version']}/dist/sigma.min.js",
-                f"https://cdn.jsdelivr.net/npm/sigma@{a['version']}/dist/sigma.min.js",
-                f"https://cdn.jsdelivr.net/npm/sigma@{a['version']}/build/sigma.umd.min.js",
-                f"https://unpkg.com/sigma@{a['version']}/browser/sigma.umd.min.js",
-            ])
-
-        data = None
-        last_err = None
-        for url in candidates:
-            try:
-                data = download(url)
-                # if successful, remember the resolved url
-                a["url"] = url
-                break
-            except Exception as e:
-                last_err = e
-        if data is None:
-            print(f"Failed to download {a['name']} from candidates: {last_err}")
-            return 2
+        data = download(a["url"])
 
         sha = sha256_bytes(data)
         outpath = STATIC_DIR / a["filename"]
         outpath.write_bytes(data)
         print(f"Wrote {outpath} ({len(data)} bytes, sha256={sha})")
+
+        license_data = download(a["license_url"])
+        license_path = STATIC_DIR / a["license_filename"]
+        license_path.write_bytes(license_data)
+        print(f"Wrote {license_path}")
 
         manifest["artifacts"].append(
             {
@@ -89,6 +75,9 @@ def main() -> int:
                 "url": a["url"],
                 "filename": str(outpath.relative_to(ROOT)),
                 "sha256": sha,
+                "vendored": True,
+                "license": "MIT",
+                "license_file": str(license_path.relative_to(ROOT)),
             }
         )
 

@@ -40,6 +40,18 @@ class GraphBuilder:
     def _product_node_id(product_name: str) -> str:
         return f"product:{product_name.lower().replace(' ', '-') }"
 
+    def _attack_tactic_name(self, tactic_id: str) -> str:
+        if self.attack is None:
+            return tactic_id
+        tactic = self.attack.tactics.get(tactic_id)
+        return tactic.name if tactic else tactic_id
+
+    def _attack_technique_name(self, technique_id: str) -> str:
+        if self.attack is None:
+            return technique_id
+        technique = self.attack.techniques.get(technique_id)
+        return technique.name if technique else technique_id
+
     def build(self, rules: Iterable[DetectionRule]) -> nx.DiGraph:
         g = nx.DiGraph()
 
@@ -57,14 +69,26 @@ class GraphBuilder:
             for t in rule.tactics:
                 t_id = self._tactic_node_id(t)
                 if not g.has_node(t_id):
-                    g.add_node(t_id, node_type="tactic", name=t)
+                    g.add_node(
+                        t_id,
+                        node_type="tactic",
+                        name=self._attack_tactic_name(t),
+                    )
+                elif self.attack is not None and t in self.attack.tactics:
+                    g.nodes[t_id]["name"] = self._attack_tactic_name(t)
                 g.add_edge(rid, t_id, relation="mapped_to_tactic")
 
             # rule -> techniques
             for tech in rule.techniques:
                 tech_id = self._technique_node_id(tech)
                 if not g.has_node(tech_id):
-                    g.add_node(tech_id, node_type="technique", name=tech)
+                    g.add_node(
+                        tech_id,
+                        node_type="technique",
+                        name=self._attack_technique_name(tech),
+                    )
+                elif self.attack is not None and tech in self.attack.techniques:
+                    g.nodes[tech_id]["name"] = self._attack_technique_name(tech)
                 g.add_edge(rid, tech_id, relation="mapped_to_technique")
 
         # Optionally add tactic->technique relationships when supported by ATT&CK data

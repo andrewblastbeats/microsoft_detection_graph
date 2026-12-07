@@ -56,7 +56,7 @@ class SentinelAzureProvider:
             techniques = properties.get("techniques") or []
             rules.append(
                 DetectionRule(
-                    id=f"rule:sentinel:{rule_id}",
+                    id=f"sentinel:{rule_id}",
                     name=properties.get("displayName") or rule_id,
                     source_product="Microsoft Sentinel",
                     source_provider="sentinel",

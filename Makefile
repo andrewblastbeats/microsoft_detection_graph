@@ -1,23 +1,27 @@
 .PHONY: venv install test lint build generate-offline docker-build docker-run clean
 
+PYTHON := .venv/bin/python
+
 venv:
 	python3 -m venv .venv
 	@echo "created .venv"
 
 install: venv
-	. .venv/bin/activate && pip install --upgrade pip && pip install -e . && pip install pytest 'ruff>=0.15,<0.16' build
+	$(PYTHON) -m pip install --upgrade pip
+	$(PYTHON) -m pip install -e .
+	$(PYTHON) -m pip install pytest 'ruff>=0.15,<0.16' build
 
 test:
-	python -m pytest -q
+	$(PYTHON) -m pytest -q
 
 lint:
-	python -m ruff check .
+	$(PYTHON) -m ruff check .
 
 build:
-	python -m build
+	$(PYTHON) -m build
 
 generate-offline:
-	python examples/generate_offline.py
+	$(PYTHON) examples/generate_offline.py
 
 docker-build:
 	docker build -t detection-graph .
