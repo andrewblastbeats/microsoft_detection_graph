@@ -5,7 +5,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1
 WORKDIR /app
 
-COPY . /app
+COPY pyproject.toml README.md LICENSE ./
+COPY src/ ./src/
+COPY examples/ ./examples/
 
 RUN pip install --upgrade pip \
  && pip install . \

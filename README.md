@@ -5,62 +5,57 @@ from local Microsoft Sentinel or Microsoft Defender detection exports.
 
 ## Quickstart
 
-Requires Python 3.12 or newer.
+Requires Python 3.12 or newer. This installs the published package and uses
+small sample JSON files so you can build a graph before preparing your own
+exports.
 
 ```bash
-git clone https://github.com/andrewblastbeats/microsoft_detection_graph.git
-cd microsoft_detection_graph
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -e .
+python -m pip install --upgrade pip
+python -m pip install detection-graph
+curl --fail --location --remote-name https://raw.githubusercontent.com/andrewblastbeats/microsoft_detection_graph/main/examples/try-sentinel-rules.json
+curl --fail --location --remote-name https://raw.githubusercontent.com/andrewblastbeats/microsoft_detection_graph/main/examples/try-attack-reference.json
 ```
 
-Build a graph from JSON exports that match the documented input shape below:
+Build and open the sample graph:
 
 ```bash
 detection-graph build \
   --provider sentinel \
-  --input sentinel-rules.json \
-  --attack-data attack-reference.json \
-  --output output/coverage.html \
+  --input try-sentinel-rules.json \
+  --attack-data try-attack-reference.json \
+  --output coverage.html \
   --bundle embed
+open coverage.html
 ```
 
-Analyze coverage without producing HTML:
+`--bundle embed` puts the browser libraries in the HTML, so the generated
+graph works offline. To print a text coverage report instead:
 
 ```bash
 detection-graph analyze \
   --provider sentinel \
-  --input sentinel-rules.json \
-  --attack-data attack-reference.json
+  --input try-sentinel-rules.json \
+  --attack-data try-attack-reference.json
 ```
 
 `--input-path` and `--attack-path` remain supported as explicit aliases.
 Use `detection-graph --version` to report the installed version.
 
-### Input JSON
+### Use your own data
 
-Provider exports must contain a `rules` array. Rule fields include `id`
-(Sentinel also accepts `ruleId` or `name`), `name` or `displayName`,
-`tactics`, `techniques`, and optional metadata such as `severity`,
-`description`, `query`, `enabled`, and `tags`.
+The examples above are normalized input files, not raw files exported
+automatically from a Microsoft tenant. To use your own data, convert your
+detection rules into a JSON object with a top-level `rules` array. Each rule
+needs an `id`, a `name` or `displayName`, and `tactics` and `techniques` arrays.
+Optional fields include `severity`, `description`, `query`, `enabled`, and
+`tags`. Sentinel also accepts `ruleId` in place of `id`.
 
-The ATT&CK reference file must contain `tactics` and `techniques` arrays.
-Each technique has an `id`, `name`, and a `tactics` array listing its tactic
-IDs. For example:
-
-```json
-{
-  "tactics": [{"id": "initial-access", "name": "Initial Access"}],
-  "techniques": [{
-    "id": "T1078",
-    "name": "Valid Accounts",
-    "tactics": ["initial-access"]
-  }]
-}
-```
-
-The tool expects normalized JSON exports; it does not download current
+The ATT&CK reference file must have top-level `tactics` and `techniques`
+arrays. Each tactic and technique needs an `id` and `name`; each technique
+also needs a `tactics` array listing its tactic IDs. The included sample
+files demonstrate the complete shape. The tool does not download current
 ATT&CK data or convert arbitrary vendor export formats automatically.
 
 ## Docker demo
@@ -93,6 +88,7 @@ make build
 ```
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md) for pull request guidance.
+Maintainers should follow the [release process](./docs/releasing.md).
 
 The CI workflow tests Python 3.12 and 3.13, lints the source, builds the
 package, and smoke-tests the container. Vendored browser assets are kept in
@@ -101,14 +97,10 @@ package, and smoke-tests the container. Vendored browser assets are kept in
 
 ## Project status
 
-This is a beta release. Before publishing:
-
-1. Enable private vulnerability reporting under **Settings → Security →
-   Code security and analysis**.
-2. Register a PyPI trusted publisher for owner `andrewblastbeats`, repository
-   `microsoft_detection_graph`, workflow `release.yml`, environment `pypi`.
-   Create the PyPI project/publisher registration first if the project does
-   not yet exist.
-3. Ensure GitHub Actions has permission to use the `pypi` environment.
+This is beta software. The current published release supports local normalized
+JSON input for Sentinel and Defender. Direct Azure cloud ingestion is not part
+of the supported CLI; the Azure provider modules are experimental and have
+not been validated against a live tenant. Do not treat Defender alerts as
+authoritative detection-rule coverage.
 
 The project is released under the MIT License.

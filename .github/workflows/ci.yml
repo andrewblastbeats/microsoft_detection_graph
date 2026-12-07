@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [ main ]
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -29,7 +32,13 @@ jobs:
         run: |
           python -m pytest -q
       - name: Build package
-        run: python -m build
+        run: |
+          python -m build
+          python -m pip install --no-deps --force-reinstall dist/*.whl
+          detection-graph --version
+          python -c "from importlib.resources import files; static = files('detection_graph').joinpath('static'); assert all(static.joinpath(name).is_file() for name in ('graphology.umd.min.js', 'sigma.min.js', 'graphology.LICENSE', 'sigma.LICENSE'))"
+          detection-graph build --provider sentinel --input examples/try-sentinel-rules.json --attack-data examples/try-attack-reference.json --output /tmp/detection-graph-wheel-smoke.html --bundle embed
+          python -c "from pathlib import Path; html = Path('/tmp/detection-graph-wheel-smoke.html').read_text(); assert 'Valid Accounts' in html and 'new Sigma.Sigma' in html"
 
   container:
     runs-on: ubuntu-latest

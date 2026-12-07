@@ -1,0 +1,12 @@
+{
+  "tactics": [
+    {"id": "initial-access", "name": "Initial Access"}
+  ],
+  "techniques": [
+    {
+      "id": "T1078",
+      "name": "Valid Accounts",
+      "tactics": ["initial-access"]
+    }
+  ]
+}

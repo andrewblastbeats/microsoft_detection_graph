@@ -1,3 +1,6 @@
+import pytest
+
+from detection_graph.models.attack import AttackReference
 from detection_graph.models.detection import DetectionRule
 
 
@@ -31,3 +34,14 @@ def test_detection_rule_full_fields():
 
     assert r.severity == "High"
     assert "T1078" in r.techniques
+
+
+def test_attack_reference_requires_named_tactics_and_techniques(tmp_path):
+    source = tmp_path / "attack.json"
+    source.write_text(
+        '{"tactics": [{"id": "initial-access"}], "techniques": []}',
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match="tactics\\[0\\].*name"):
+        AttackReference.from_json(str(source))

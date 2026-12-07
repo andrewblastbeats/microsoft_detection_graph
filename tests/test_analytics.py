@@ -1,3 +1,5 @@
+import networkx as nx
+
 from detection_graph.providers.sentinel import SentinelProvider
 from detection_graph.providers.defender import DefenderProvider
 from detection_graph.models.attack import AttackReference
@@ -22,3 +24,15 @@ def test_coverage_and_unmapped():
 
     orphans = find_orphan_techniques(g, attack)
     assert isinstance(orphans, set)
+
+
+def test_coverage_on_empty_graph_has_expected_columns():
+    df = coverage_by_technique(nx.DiGraph())
+
+    assert list(df.columns) == [
+        "technique",
+        "technique_name",
+        "coverage_count",
+        "rules",
+    ]
+    assert df.empty

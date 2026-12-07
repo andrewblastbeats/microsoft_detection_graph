@@ -15,7 +15,10 @@ def coverage_by_technique(graph: nx.DiGraph) -> pd.DataFrame:
             unique_rules = set(preds)
             rows.append({"technique": n, "technique_name": d.get("name"), "coverage_count": len(unique_rules), "rules": list(unique_rules)})
 
-    df = pd.DataFrame(rows)
+    df = pd.DataFrame(
+        rows,
+        columns=["technique", "technique_name", "coverage_count", "rules"],
+    )
     return df.sort_values("coverage_count", ascending=False)
 
 

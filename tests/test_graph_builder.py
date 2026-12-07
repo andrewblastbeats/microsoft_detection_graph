@@ -15,12 +15,16 @@ def test_graph_builder_no_cartesian_product():
 
     # Check that rule nodes exist
     assert any(n.startswith("rule:") for n in g.nodes)
+    assert "rule:sentinel:s-1" in g.nodes
+    assert not any(n.startswith("rule:rule:") for n in g.nodes)
 
     # Check that T1078 is present and linked correctly
     tech_node = "technique:T1078"
     tac_node = "tactic:initial-access"
     assert g.has_node(tech_node)
     assert g.has_node(tac_node)
+    assert g.nodes[tech_node]["name"] == "Valid Accounts"
+    assert g.nodes[tac_node]["name"] == "Initial Access"
 
     # tactic -> technique should exist because attack.json maps T1078 -> initial-access
     assert g.has_edge(tac_node, tech_node)

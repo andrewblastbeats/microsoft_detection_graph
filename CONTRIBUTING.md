@@ -4,13 +4,14 @@ Thanks for helping improve Microsoft Detection Graph.
 
 ## Set up the project
 
-Use Python 3.12 or newer:
+Use Python 3.12 or newer. From the repository root:
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
 make install
 ```
+
+`make install` creates `.venv`; the test, lint, build, and example targets use
+that environment directly.
 
 ## Before opening a pull request
 

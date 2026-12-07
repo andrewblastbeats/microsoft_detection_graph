@@ -60,7 +60,7 @@ class DefenderAzureProvider:
             for technique in techniques
         ]
         return DetectionRule(
-            id=f"rule:defender:{rule_id}",
+            id=f"defender:{rule_id}",
             name=alert.get("title") or alert.get("name") or rule_id,
             source_product="Microsoft Defender",
             source_provider="defender",

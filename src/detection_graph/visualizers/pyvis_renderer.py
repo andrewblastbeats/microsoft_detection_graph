@@ -1,9 +1,9 @@
 from __future__ import annotations
 
+from html import escape
+
 from pyvis.network import Network
 import networkx as nx
-import json
-from networkx.readwrite import json_graph
 
 DEFAULT_COLORS = {
     "tactic": "#e74c3c",
@@ -15,7 +15,12 @@ DEFAULT_COLORS = {
 
 class PyVisRenderer:
     def __init__(self, notebook=False, height="800px", width="100%"):
-        self.net = Network(notebook=notebook, height=height, width=width)
+        self.net = Network(
+            notebook=notebook,
+            height=height,
+            width=width,
+            cdn_resources="in_line",
+        )
 
     def render(self, graph: nx.DiGraph, output_path: str, hierarchical: bool = False) -> None:
         self.net.from_nx(graph)
@@ -24,24 +29,16 @@ class PyVisRenderer:
         for n, d in graph.nodes(data=True):
             ntype = d.get("node_type")
             color = DEFAULT_COLORS.get(ntype, "#95a5a6")
-            try:
-                self.net.get_node(n)["color"] = color
-                title_lines = [f"{k}: {v}" for k, v in d.items() if k not in ("node_type",)]
-                self.net.get_node(n)["title"] = "<br>".join(title_lines)
-            except Exception:
-                # some pyvis versions use numeric node ids; ignore failures here
-                pass
+            node = self.net.get_node(n)
+            node["color"] = color
+            title_lines = [
+                f"{escape(str(key))}: {escape(str(value))}"
+                for key, value in d.items()
+                if key != "node_type"
+            ]
+            node["title"] = "<br>".join(title_lines)
 
         if hierarchical:
             self.net.hrepulsion()
 
-        try:
-            self.net.show(output_path)
-        except Exception:
-            # Fallback: write a minimal HTML containing node-link JSON so tests
-            # can verify an output file is produced without requiring full
-            # pyvis templating at test time.
-            data = json_graph.node_link_data(graph)
-            html = f"<html><body><pre>{json.dumps(data, indent=2)}</pre></body></html>"
-            with open(output_path, "w", encoding="utf-8") as fh:
-                fh.write(html)
+        self.net.write_html(output_path, notebook=False, open_browser=False)
