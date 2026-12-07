@@ -1,0 +1,24 @@
+{
+  "artifacts": [
+    {
+      "name": "graphology",
+      "version": "0.25.4",
+      "url": "https://cdnjs.cloudflare.com/ajax/libs/graphology/0.25.4/graphology.umd.min.js",
+      "filename": "src/detection_graph/static/graphology.umd.min.js",
+      "sha256": "641ea047e2f414dead999769d62567ce3c6f1ddc334f1e728bd5edb19d337977",
+      "vendored": true,
+      "license": "MIT",
+      "license_file": "src/detection_graph/static/graphology.LICENSE"
+    },
+    {
+      "name": "sigma",
+      "version": "2.4.0",
+      "url": "https://cdnjs.cloudflare.com/ajax/libs/sigma.js/2.4.0/sigma.min.js",
+      "filename": "src/detection_graph/static/sigma.min.js",
+      "sha256": "a86b7eb3578e9028ee84d792bf20f1503f0335ce769d5ad454252dc0a5787618",
+      "vendored": true,
+      "license": "MIT",
+      "license_file": "src/detection_graph/static/sigma.LICENSE"
+    }
+  ]
+}

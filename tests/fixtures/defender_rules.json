@@ -1,0 +1,26 @@
+{
+  "rules": [
+    {
+      "id": "d-1",
+      "name": "LSASS Memory Read Detection",
+      "tactics": ["credential-access"],
+      "techniques": ["T1003"],
+      "severity": "High",
+      "enabled": true,
+      "description": "Detects LSASS memory reads",
+      "query": "DeviceProcessEvents | where ...",
+      "tags": {"platform": "endpoint"}
+    },
+    {
+      "id": "d-2",
+      "name": "Suspicious Sign-In",
+      "tactics": [],
+      "techniques": ["T1078"],
+      "severity": "Low",
+      "enabled": true,
+      "description": "Different product with same display name",
+      "query": null,
+      "tags": {}
+    }
+  ]
+}
