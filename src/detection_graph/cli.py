@@ -76,8 +76,8 @@ def _get_provider(args: argparse.Namespace) -> DetectionProvider:
                 "--workspace-resource-id is required for Sentinel tenant access"
             )
         resource_id = args.workspace_resource_id.rstrip("/")
-        if not resource_id.startswith("/subscriptions/") or (
-            "/providers/Microsoft.OperationalInsights/workspaces/" not in resource_id
+        if not resource_id.lower().startswith("/subscriptions/") or (
+            "/providers/microsoft.operationalinsights/workspaces/" not in resource_id.lower()
         ):
             raise ValueError(
                 "--workspace-resource-id must be a Log Analytics workspace ARM resource ID"

@@ -155,7 +155,7 @@ This is beta software. Tenant access requires a customer-managed Entra app
 registration, delegated consent, and appropriate read roles. ATT&CK data is
 retrieved from the official [MITRE ATT&CK STIX data repository](https://github.com/mitre-attack/attack-stix-data)
 and cached locally. MITRE ATT&CK is a trademark of The MITRE Corporation; ATT&CK
-data is provided under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+data is provided under [MITRE's ATT&CK license](https://github.com/mitre-attack/attack-stix-data/blob/master/LICENSE.txt).
 This project does not upload tenant data.
 
 The project is released under the MIT License.

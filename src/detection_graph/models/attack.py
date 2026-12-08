@@ -54,8 +54,13 @@ class AttackReference:
             )
             with urllib.request.urlopen(request, timeout=60) as response:
                 stix_data = response.read()
+            import tempfile
+
             cache_path.parent.mkdir(parents=True, exist_ok=True)
-            cache_path.write_bytes(stix_data)
+            with tempfile.TemporaryDirectory(dir=cache_path.parent) as temp_dir:
+                temp_path = Path(temp_dir) / cache_path.name
+                temp_path.write_bytes(stix_data)
+                temp_path.replace(cache_path)
         data = json.loads(cache_path.read_text(encoding="utf-8"))
         if not isinstance(data, dict):
             raise ValueError(f"{cache_path}: expected a JSON object at the top level")
