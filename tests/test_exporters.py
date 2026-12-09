@@ -133,3 +133,5 @@ def test_pyvis_renderer_writes_a_complete_page_without_opening_browser(tmp_path)
     html = output.read_text(encoding="utf-8")
     assert "<html" in html.lower()
     assert "Suspicious Sign-In" in html
+    assert '"label": "Suspicious Sign-In"' in html
+    assert "id: rule:sentinel:s-1" in html

@@ -31,7 +31,8 @@ class PyVisRenderer:
             color = DEFAULT_COLORS.get(ntype, "#95a5a6")
             node = self.net.get_node(n)
             node["color"] = color
-            title_lines = [
+            node["label"] = d.get("name") or str(n)
+            title_lines = [f"id: {escape(str(n))}"] + [
                 f"{escape(str(key))}: {escape(str(value))}"
                 for key, value in d.items()
                 if key != "node_type"
