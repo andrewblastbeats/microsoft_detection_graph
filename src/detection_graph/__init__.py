@@ -7,4 +7,4 @@ from .providers import sentinel, defender
 
 __all__ = ["DetectionGraph", "sentinel", "defender"]
 
-__version__ = "0.1.8"
+__version__ = "0.1.9"

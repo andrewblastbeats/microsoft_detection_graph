@@ -135,3 +135,10 @@ def test_pyvis_renderer_writes_a_complete_page_without_opening_browser(tmp_path)
     assert "Suspicious Sign-In" in html
     assert '"label": "Suspicious Sign-In"' in html
     assert "id: rule:sentinel:s-1" in html
+    assert r"\u003cbr\u003e" not in html
+    assert r"\nname: Suspicious Sign-In" in html
+    assert ".vis-tooltip { white-space: pre-line" in html
+    assert '"configure": {' in html
+    assert '"filter": [\n            "physics",\n            "interaction"' in html
+    for node_type in ("Tactic", "Technique", "Rule", "Product"):
+        assert f">{node_type}</span>" in html
