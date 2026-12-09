@@ -48,15 +48,11 @@ Use `detection-graph --version` to report the installed version.
 
 ### Upgrade
 
-Run the command for the way you installed the package, using the same Python
-environment as the `detection-graph` command:
+Upgrade the published package in the same Python environment as the
+`detection-graph` command:
 
 ```bash
-# Installed from PyPI
 python -m pip install --upgrade detection-graph
-
-# Installed from a local checkout (run from the repository root)
-python -m pip install --editable .
 ```
 
 Confirm the active CLI version with `detection-graph --version`.
