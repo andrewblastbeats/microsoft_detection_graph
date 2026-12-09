@@ -42,6 +42,21 @@ The ATT&CK reference is optional; when omitted, the CLI downloads the current
 MITRE ATT&CK Enterprise STIX data and caches it under `~/.cache/detection-graph`.
 Use `detection-graph --version` to report the installed version.
 
+### Upgrade
+
+Run the command for the way you installed the package, using the same Python
+environment as the `detection-graph` command:
+
+```bash
+# Installed from PyPI
+python -m pip install --upgrade detection-graph
+
+# Installed from a local checkout (run from the repository root)
+python -m pip install --editable .
+```
+
+Confirm the active CLI version with `detection-graph --version`.
+
 ### Use your own data
 
 The examples above are normalized input files, not raw files exported
@@ -55,7 +70,18 @@ The ATT&CK reference file must have top-level `tactics` and `techniques`
 arrays. Each tactic and technique needs an `id` and `name`; each technique
 also needs a `tactics` array listing its tactic IDs. The included sample
 files demonstrate the complete shape. In local-file mode, the tool does not
-convert arbitrary vendor export formats automatically.
+convert arbitrary vendor export formats automatically. To combine both
+providers, pass `--provider both` and repeat `--input` in Sentinel-then-Defender
+order:
+
+```bash
+detection-graph build \
+  --provider both \
+  --input sentinel-rules.json \
+  --input defender-rules.json \
+  --output coverage.html \
+  --bundle embed
+```
 
 ## Connect to a Microsoft tenant
 
@@ -108,11 +134,22 @@ detection-graph build \
   --bundle embed
 ```
 
-The CLI opens a browser for sign-in and requests only the delegated permission
-for the selected provider. You can also pass `--tenant-id` and `--client-id`
-instead of setting environment variables. Tenant IDs, client IDs, and workspace
-resource IDs are not credentials; the tool does not ask for or store a client
-secret.
+Build one combined graph from both tenant sources:
+
+```bash
+detection-graph build \
+  --source tenant \
+  --provider both \
+  --workspace-resource-id "/subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.OperationalInsights/workspaces/<workspace-name>" \
+  --output combined-coverage.html \
+  --bundle embed
+```
+
+The CLI opens a browser to sign in for each selected provider and requests only
+the delegated permission needed for that provider. You can also pass
+`--tenant-id` and `--client-id` instead of setting environment variables.
+Tenant IDs, client IDs, and workspace resource IDs are not credentials; the
+tool does not ask for or store a client secret.
 
 ## Docker demo
 

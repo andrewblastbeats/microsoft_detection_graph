@@ -26,14 +26,18 @@ def _add_input_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--provider",
         required=True,
-        choices=("sentinel", "defender"),
-        help="Microsoft security product to read",
+        choices=("sentinel", "defender", "both"),
+        help="Microsoft security product to read (both combines Sentinel and Defender)",
     )
     parser.add_argument(
         "--input",
         "--input-path",
-        dest="input_path",
-        help="Path to a local normalized JSON export (required with --source file)",
+        dest="input_paths",
+        action="append",
+        help=(
+            "Path to a local normalized JSON export; repeat once per provider "
+            "when --provider both (Sentinel first, then Defender)"
+        ),
     )
     parser.add_argument(
         "--attack-data",
@@ -57,12 +61,26 @@ def _add_input_arguments(parser: argparse.ArgumentParser) -> None:
     )
 
 
-def _get_provider(args: argparse.Namespace) -> DetectionProvider:
+def _get_providers(args: argparse.Namespace) -> list[DetectionProvider]:
+    provider_names = (
+        ("sentinel", "defender") if args.provider == "both" else (args.provider,)
+    )
+
     if args.source == "file":
-        if not args.input_path:
-            raise ValueError("--input/--input-path is required with --source file")
-        provider_type = SentinelProvider if args.provider == "sentinel" else DefenderProvider
-        return provider_type.from_json(args.input_path)
+        input_paths = args.input_paths
+        if not input_paths or len(input_paths) != len(provider_names):
+            raise ValueError(
+                f"--source file with --provider {args.provider} requires "
+                f"{len(provider_names)} --input/--input-path value(s)"
+            )
+        provider_types = {
+            "sentinel": SentinelProvider,
+            "defender": DefenderProvider,
+        }
+        return [
+            provider_types[name].from_json(path)
+            for name, path in zip(provider_names, input_paths)
+        ]
 
     if not args.tenant_id:
         raise ValueError("--tenant-id or AZURE_TENANT_ID is required with --source tenant")
@@ -70,34 +88,40 @@ def _get_provider(args: argparse.Namespace) -> DetectionProvider:
         raise ValueError(
             "--client-id or DETECTION_GRAPH_CLIENT_ID is required with --source tenant"
         )
-    if args.provider == "sentinel":
-        if not args.workspace_resource_id:
-            raise ValueError(
-                "--workspace-resource-id is required for Sentinel tenant access"
+    providers: list[DetectionProvider] = []
+    for name in provider_names:
+        if name == "sentinel":
+            if not args.workspace_resource_id:
+                raise ValueError(
+                    "--workspace-resource-id is required for Sentinel tenant access"
+                )
+            resource_id = args.workspace_resource_id.rstrip("/")
+            if not resource_id.lower().startswith("/subscriptions/") or (
+                "/providers/microsoft.operationalinsights/workspaces/"
+                not in resource_id.lower()
+            ):
+                raise ValueError(
+                    "--workspace-resource-id must be a Log Analytics workspace ARM resource ID"
+                )
+            token = acquire_interactive_token(
+                args.tenant_id,
+                args.client_id,
+                ["https://management.azure.com/user_impersonation"],
             )
-        resource_id = args.workspace_resource_id.rstrip("/")
-        if not resource_id.lower().startswith("/subscriptions/") or (
-            "/providers/microsoft.operationalinsights/workspaces/" not in resource_id.lower()
-        ):
-            raise ValueError(
-                "--workspace-resource-id must be a Log Analytics workspace ARM resource ID"
+            providers.append(
+                SentinelAzureProvider(
+                    token,
+                    f"https://management.azure.com{resource_id}",
+                )
             )
-        token = acquire_interactive_token(
-            args.tenant_id,
-            args.client_id,
-            ["https://management.azure.com/user_impersonation"],
-        )
-        return SentinelAzureProvider(
-            token,
-            f"https://management.azure.com{resource_id}",
-        )
-
-    token = acquire_interactive_token(
-        args.tenant_id,
-        args.client_id,
-        ["https://graph.microsoft.com/CustomDetection.Read.All"],
-    )
-    return DefenderGraphProvider(token)
+        else:
+            token = acquire_interactive_token(
+                args.tenant_id,
+                args.client_id,
+                ["https://graph.microsoft.com/CustomDetection.Read.All"],
+            )
+            providers.append(DefenderGraphProvider(token))
+    return providers
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -119,17 +143,24 @@ def main(argv: list[str] | None = None) -> int:
     _add_input_arguments(analyze_parser)
 
     args = parser.parse_args(argv)
-    if args.source == "file" and not args.input_path:
-        parser.error("--input/--input-path is required with --source file")
+    if args.source == "file":
+        provider_count = 2 if args.provider == "both" else 1
+        if not args.input_paths or len(args.input_paths) != provider_count:
+            parser.error(
+                f"--source file with --provider {args.provider} requires "
+                f"{provider_count} --input/--input-path value(s)"
+            )
     try:
-        provider = _get_provider(args)
+        providers = _get_providers(args)
         attack = (
             AttackReference.from_json(args.attack_path)
             if args.attack_path
             else AttackReference.from_mitre_stix_cache()
         )
         graph = DetectionGraph(attack=attack)
-        graph.add_rules(provider.get_rules())
+        graph.add_rules(
+            rule for provider in providers for rule in provider.get_rules()
+        )
 
         if args.command == "build":
             output_path = Path(args.output)
