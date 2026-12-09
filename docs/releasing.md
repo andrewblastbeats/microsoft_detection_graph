@@ -22,7 +22,7 @@ tree.
    Python 3.12 and 3.13, then builds and smoke-tests the Docker image.
 3. Merge the reviewed release commit into `main`.
 4. Create and push a tag exactly matching the package version, for example
-   `v0.1.7`. The workflow rejects tags that do not match `pyproject.toml`.
+   `v0.1.8`. The workflow rejects tags that do not match `pyproject.toml`.
 5. Confirm the release workflow and its `publish` job succeeded, then verify
    the version on PyPI and install it in a clean environment.
 
