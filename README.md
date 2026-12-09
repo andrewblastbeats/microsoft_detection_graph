@@ -9,23 +9,39 @@ Requires Python 3.12 or newer. This installs the published package and uses
 small sample JSON files so you can build a graph before preparing your own
 exports.
 
+### macOS and Linux
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install detection-graph
 curl --fail --location --remote-name https://raw.githubusercontent.com/andrewblastbeats/microsoft_detection_graph/main/examples/try-sentinel-rules.json
-```
 
-Build and open the sample graph:
-
-```bash
 detection-graph build \
   --provider sentinel \
   --input try-sentinel-rules.json \
   --output coverage.html \
   --bundle embed
 open coverage.html
+```
+
+### Windows PowerShell
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install detection-graph
+Invoke-WebRequest `
+  -Uri https://raw.githubusercontent.com/andrewblastbeats/microsoft_detection_graph/main/examples/try-sentinel-rules.json `
+  -OutFile try-sentinel-rules.json
+detection-graph build `
+  --provider sentinel `
+  --input try-sentinel-rules.json `
+  --output coverage.html `
+  --bundle embed
+Start-Process coverage.html
 ```
 
 `--bundle embed` puts the browser libraries in the HTML, so the generated
@@ -37,25 +53,27 @@ detection-graph analyze \
   --input try-sentinel-rules.json
 ```
 
-For draggable nodes and interactive layout controls, build with
-`--renderer pyvis`. Its configuration panel lets you adjust physics settings
-such as gravity; zoom and pan are available in the graph by default.
+For draggable nodes and interactive layout controls, select the PyVis renderer:
+
+```bash
+detection-graph build \
+  --provider sentinel \
+  --input try-sentinel-rules.json \
+  --output coverage-pyvis.html \
+  --renderer pyvis
+open coverage-pyvis.html
+```
+
+PyVis embeds its browser resources in the HTML, so it works offline; do not add
+`--bundle` (that option applies to Sigma). Its configuration panel lets you
+adjust physics settings such as gravity, and zoom and pan are available in the
+graph by default. On Windows PowerShell, open the generated file with
+`Start-Process coverage-pyvis.html`.
 
 `--input-path` and `--attack-path` remain supported as explicit aliases.
 The ATT&CK reference is optional; when omitted, the CLI downloads the current
 MITRE ATT&CK Enterprise STIX data and caches it under `~/.cache/detection-graph`.
 Use `detection-graph --version` to report the installed version.
-
-### Upgrade
-
-Upgrade the published package in the same Python environment as the
-`detection-graph` command:
-
-```bash
-python -m pip install --upgrade detection-graph
-```
-
-Confirm the active CLI version with `detection-graph --version`.
 
 ### Use your own data
 
@@ -168,6 +186,16 @@ Open <http://localhost:8000/coverage_offline.html>.
 The CLI supports local normalized JSON files and direct read-only tenant
 retrieval of Sentinel analytics rules and Defender XDR custom detection rules.
 It does not read Defender alerts as detection-rule definitions.
+
+## Upgrade
+
+Upgrade the published package in the same Python environment as the
+`detection-graph` command, then check the installed version:
+
+```bash
+python -m pip install --upgrade detection-graph
+detection-graph --version
+```
 
 ## Development
 
