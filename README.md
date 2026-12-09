@@ -22,7 +22,7 @@ detection-graph build \
   --provider sentinel \
   --input try-sentinel-rules.json \
   --output coverage.html \
-  --bundle embed
+  --renderer pyvis
 open coverage.html
 ```
 
@@ -40,12 +40,14 @@ detection-graph build `
   --provider sentinel `
   --input try-sentinel-rules.json `
   --output coverage.html `
-  --bundle embed
+  --renderer pyvis
 Start-Process coverage.html
 ```
 
-`--bundle embed` puts the browser libraries in the HTML, so the generated
-graph works offline. To print a text coverage report instead:
+The quickstart uses PyVis so nodes are draggable. Its configuration panel
+exposes layout physics such as gravity; zoom and pan are also available. PyVis
+embeds its browser resources, so the output works offline. To print a text
+coverage report instead:
 
 ```bash
 detection-graph analyze \
@@ -53,22 +55,21 @@ detection-graph analyze \
   --input try-sentinel-rules.json
 ```
 
-For draggable nodes and interactive layout controls, select the PyVis renderer:
+### Alternative: Sigma renderer
 
 ```bash
 detection-graph build \
   --provider sentinel \
   --input try-sentinel-rules.json \
-  --output coverage-pyvis.html \
-  --renderer pyvis
-open coverage-pyvis.html
+  --output coverage-sigma.html \
+  --renderer sigma \
+  --bundle embed
+open coverage-sigma.html
 ```
 
-PyVis embeds its browser resources in the HTML, so it works offline; do not add
-`--bundle` (that option applies to Sigma). Its configuration panel lets you
-adjust physics settings such as gravity, and zoom and pan are available in the
-graph by default. On Windows PowerShell, open the generated file with
-`Start-Process coverage-pyvis.html`.
+Sigma provides search, filtering, and PNG export; unlike PyVis, its nodes
+cannot be dragged. `--bundle embed` embeds Sigma's browser libraries for
+offline use.
 
 `--input-path` and `--attack-path` remain supported as explicit aliases.
 The ATT&CK reference is optional; when omitted, the CLI downloads the current
@@ -98,7 +99,7 @@ detection-graph build \
   --input sentinel-rules.json \
   --input defender-rules.json \
   --output coverage.html \
-  --bundle embed
+  --renderer pyvis
 ```
 
 ## Connect to a Microsoft tenant
@@ -139,7 +140,7 @@ detection-graph build \
   --provider sentinel \
   --workspace-resource-id "/subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.OperationalInsights/workspaces/<workspace-name>" \
   --output sentinel-coverage.html \
-  --bundle embed
+  --renderer pyvis
 ```
 
 Build from Defender XDR custom detection rules:
@@ -149,7 +150,7 @@ detection-graph build \
   --source tenant \
   --provider defender \
   --output defender-coverage.html \
-  --bundle embed
+  --renderer pyvis
 ```
 
 Build one combined graph from both tenant sources:
@@ -160,7 +161,7 @@ detection-graph build \
   --provider both \
   --workspace-resource-id "/subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.OperationalInsights/workspaces/<workspace-name>" \
   --output combined-coverage.html \
-  --bundle embed
+  --renderer pyvis
 ```
 
 The CLI opens a browser to sign in for each selected provider and requests only
