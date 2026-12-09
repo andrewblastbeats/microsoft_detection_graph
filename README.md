@@ -37,6 +37,10 @@ detection-graph analyze \
   --input try-sentinel-rules.json
 ```
 
+For draggable nodes and interactive layout controls, build with
+`--renderer pyvis`. Its configuration panel lets you adjust physics settings
+such as gravity; zoom and pan are available in the graph by default.
+
 `--input-path` and `--attack-path` remain supported as explicit aliases.
 The ATT&CK reference is optional; when omitted, the CLI downloads the current
 MITRE ATT&CK Enterprise STIX data and caches it under `~/.cache/detection-graph`.
