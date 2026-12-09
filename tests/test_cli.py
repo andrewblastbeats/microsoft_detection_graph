@@ -4,11 +4,37 @@ from argparse import Namespace
 
 from detection_graph import cli
 from detection_graph.providers.defender_graph import DefenderGraphProvider
+from detection_graph.providers.sentinel_azure import SentinelAzureProvider
 
 def test_analyze_command():
     res = subprocess.run([sys.executable, "-m", "detection_graph.cli", "analyze", "--provider", "sentinel", "--input-path", "tests/fixtures/sentinel_rules.json", "--attack-path", "tests/fixtures/attack.json"], capture_output=True, text=True)
     assert res.returncode == 0
     assert "T1078" in res.stdout or "technique" in res.stdout or "Valid Accounts" in res.stdout
+
+
+def test_analyze_combines_sentinel_and_defender_files():
+    res = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "detection_graph.cli",
+            "analyze",
+            "--provider",
+            "both",
+            "--input",
+            "tests/fixtures/sentinel_rules.json",
+            "--input",
+            "tests/fixtures/defender_rules.json",
+            "--attack-data",
+            "tests/fixtures/attack.json",
+        ],
+        capture_output=True,
+        text=True,
+    )
+    assert res.returncode == 0, res.stderr
+    assert "T1003" in res.stdout
+    assert "T1078" in res.stdout
+    assert "3" in res.stdout
 
 
 def test_build_requires_input_path():
@@ -88,17 +114,18 @@ def test_tenant_defender_provider_uses_delegated_custom_detection_permission(mon
         return "graph-token"
 
     monkeypatch.setattr(cli, "acquire_interactive_token", fake_acquire_token)
-    provider = cli._get_provider(
+    providers = cli._get_providers(
         Namespace(
             source="tenant",
             provider="defender",
-            input_path=None,
+            input_paths=None,
             tenant_id="tenant-id",
             client_id="client-id",
         )
     )
 
-    assert isinstance(provider, DefenderGraphProvider)
+    assert len(providers) == 1
+    assert isinstance(providers[0], DefenderGraphProvider)
     assert observed == {
         "tenant_id": "tenant-id",
         "client_id": "client-id",
@@ -114,11 +141,11 @@ def test_tenant_sentinel_provider_uses_workspace_resource_and_arm_scope(monkeypa
         return "arm-token"
 
     monkeypatch.setattr(cli, "acquire_interactive_token", fake_acquire_token)
-    provider = cli._get_provider(
+    providers = cli._get_providers(
         Namespace(
             source="tenant",
             provider="sentinel",
-            input_path=None,
+            input_paths=None,
             tenant_id="tenant-id",
             client_id="client-id",
             workspace_resource_id=(
@@ -128,8 +155,41 @@ def test_tenant_sentinel_provider_uses_workspace_resource_and_arm_scope(monkeypa
         )
     )
 
-    assert provider._workspace == (
+    assert len(providers) == 1
+    assert isinstance(providers[0], SentinelAzureProvider)
+    assert providers[0]._workspace == (
         "https://management.azure.com/subscriptions/sub/resourceGroups/rg/providers/"
         "Microsoft.OperationalInsights/workspaces/ws"
     )
     assert observed["scopes"] == ["https://management.azure.com/user_impersonation"]
+
+
+def test_tenant_both_provider_fetches_both_products(monkeypatch):
+    observed_scopes = []
+
+    def fake_acquire_token(tenant_id, client_id, scopes):
+        observed_scopes.append(scopes)
+        return f"token-{len(observed_scopes)}"
+
+    monkeypatch.setattr(cli, "acquire_interactive_token", fake_acquire_token)
+    providers = cli._get_providers(
+        Namespace(
+            source="tenant",
+            provider="both",
+            input_paths=None,
+            tenant_id="tenant-id",
+            client_id="client-id",
+            workspace_resource_id=(
+                "/subscriptions/sub/resourceGroups/rg/providers/"
+                "Microsoft.OperationalInsights/workspaces/ws"
+            ),
+        )
+    )
+
+    assert len(providers) == 2
+    assert isinstance(providers[0], SentinelAzureProvider)
+    assert isinstance(providers[1], DefenderGraphProvider)
+    assert observed_scopes == [
+        ["https://management.azure.com/user_impersonation"],
+        ["https://graph.microsoft.com/CustomDetection.Read.All"],
+    ]
