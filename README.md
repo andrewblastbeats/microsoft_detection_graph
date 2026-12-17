@@ -3,7 +3,7 @@
 Microsoft Detection Graph builds an interactive MITRE ATT&CK coverage graph
 from local exports or directly from Microsoft Sentinel and Defender XDR tenants.
 
-![Microsoft Detection Graph preview](./docs/images/README-preview.png)
+![Microsoft Detection Graph preview](./docs/images/README-graph-preview.png)
 
 ## Quickstart
 
