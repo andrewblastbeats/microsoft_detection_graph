@@ -3,6 +3,8 @@
 Microsoft Detection Graph builds an interactive MITRE ATT&CK coverage graph
 from local exports or directly from Microsoft Sentinel and Defender XDR tenants.
 
+![Microsoft Detection Graph preview](./docs/images/README-preview.png)
+
 ## Quickstart
 
 Requires Python 3.12 or newer. This installs the published package and uses
